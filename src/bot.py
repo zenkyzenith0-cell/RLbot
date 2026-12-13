@@ -2,9 +2,20 @@
 
 from __future__ import annotations
 
+import importlib.util
 import math
 import os
 import sys
+import types
+
+# Python 3.12+ removed `imp`, which flatbuffers==1.12 (rlbot dep) imports
+if "imp" not in sys.modules:
+    _imp = types.ModuleType("imp")
+    _imp.find_module = lambda name: (None, None, None) if importlib.util.find_spec(name) else None
+    _imp.load_source = lambda name, path: importlib.util.module_from_spec(
+        importlib.util.spec_from_file_location(name, path)
+    )
+    sys.modules["imp"] = _imp
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT_DIR not in sys.path:
